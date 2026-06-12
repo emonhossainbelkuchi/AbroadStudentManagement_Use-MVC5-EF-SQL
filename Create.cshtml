@@ -1,0 +1,139 @@
+﻿@model MVCAbroadStudent.Models.ViewModels.StudentVM
+
+@{
+    ViewBag.Title = "Create";
+}
+
+<h2>Create</h2>
+<div id="msg"></div>
+
+
+@using (Ajax.BeginForm("Create","Students", new AjaxOptions
+{
+    HttpMethod = "POST",
+    UpdateTargetId = "msg",
+    InsertionMode = InsertionMode.Replace,
+    OnComplete = "clearAll"
+},new {id = "studenForm",enctype="multipart/form-data"})) 
+{
+    @Html.AntiForgeryToken()
+    
+    <div class="form-horizontal">
+        <h4>Student</h4>
+        <hr />
+        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+        <div class="form-group">
+            @Html.LabelFor(model => model.Name, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-10">
+                @Html.EditorFor(model => model.Name, new { htmlAttributes = new { @class = "form-control" } })
+                @Html.ValidationMessageFor(model => model.Name, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(model => model.ApplyDate, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-10">
+                @Html.EditorFor(model => model.ApplyDate, new { htmlAttributes = new { @class = "form-control" ,type="date"} })
+                @Html.ValidationMessageFor(model => model.ApplyDate, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(model => model.RegistrationFee, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-10">
+                @Html.EditorFor(model => model.RegistrationFee, new { htmlAttributes = new { @class = "form-control" } })
+                @Html.ValidationMessageFor(model => model.RegistrationFee, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(model => model.IsActive, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-10">
+                <div class="checkbox">
+                    @Html.EditorFor(model => model.IsActive)
+                    @Html.ValidationMessageFor(model => model.IsActive, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(model => model.Image, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-10">
+                <input type="file" name="Photo" id="picInput" /> <img id="preview" style="width:80px;height:80px;object-fit:cover;border-radius:5px; display:none;" />
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(model => model.DepartmentId, "DepartmentId", htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-10">
+                @Html.DropDownListFor(model => model.DepartmentId, Model.DepartmentList, "--Select Dept--", htmlAttributes: new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.DepartmentId, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        @Html.Partial("_university",Model.Universities != null ? Model.Universities.ToList() : new List<MVCAbroadStudent.Models.University>())
+
+
+        <div class="form-group">
+            <div class="col-md-offset-2 col-md-10">
+                <input type="submit" value="Create" class="btn btn-default" />
+            </div>
+        </div>
+    </div>
+}
+
+<div>
+    @Html.ActionLink("Back to List", "Index")
+</div>
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+   <script src="~/Scripts/jquery.unobtrusive-ajax.js"></script>
+    <script>
+
+        function clearAll() {
+            $("#studenForm").trigger("reset");
+            $("#preview").hide();
+            $("#universityBody tr:gt(0)").remove();
+        };
+
+        $("#picInput").change(function () {
+            if (this.files && this.files[0]) {
+                var r = new FileReader();
+
+                r.onload = e => $("#preview").attr('src', e.target.result).show();
+                r.readAsDataURL(this.files[0]);
+            };
+        });
+
+        $("#addRow").click(function () {
+            var i = $("#universityBody tr").length;
+
+            var row = '<tr class="univer-row">' +
+                '<td><input type="text" name="Universities[' + i + '].UniName" class="form-control" /></td>' +
+                '<td><input type="text" name="Universities[' + i + '].SubjectName" class="form-control" /></td>' +
+                '<td><input type="number" name="Universities[' + i + '].SubjectCredit" class="form-control" /></td>' +
+                '<td><input type="number" name="Universities[' + i + '].Duration" class="form-control" /></td>' +
+                '<td><button type="button" class="btn btn-danger btn-sm removeRow">Remove</button></td>' +
+                '</tr>';
+
+            $("#universityBody").append(row);
+        });
+
+        $(document).on('click', '.removeRow', function () {
+            if ($("#universityBody tr").length > 1) {
+                $(this).closest('tr').remove();
+
+                $("#universityBody tr").each(function (index, tr) {
+                    $(tr).find('input').each(function () {
+                        var name = $(this).attr('name')
+                        if (name) {
+                            var updateName = name.replace(/\[\d+\]/, '[' + index + ']');
+                            $(this).attr('name', updateName)
+                        }
+                    });
+                });
+            }
+        })
+    </script>
+}

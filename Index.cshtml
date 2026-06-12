@@ -1,0 +1,140 @@
+﻿@model PagedList.PagedList<MVCAbroadStudent.Models.ViewModels.StudentVM>
+
+<h2>Student Information</h2>
+<p>
+    @using (Html.BeginForm("Index", "Students", FormMethod.Get))
+    {
+        <b>Search By</b>
+        @Html.TextBox("search", "", new { @class = "form-control d-inline-block w-auto" })
+        @*@Html.TextBox("search")*@
+        <input type="submit" value="search" class="mb-2" />
+    }
+</p>
+
+<div class="row mb-3">
+    <div class="col">
+        <a href="@Url.Action("Create")" class="btn btn-primary"><i class="fa fa-plus"></i> Add Student</a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col">
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Name</th>
+                        <th>Apply Date</th>
+                        <th>Fee</th>
+                        <th>IsActive</th>
+                        <th style="width: 80px;">Photo</th>
+                        <th>Department</th>
+                        <th style="width: 400px;">Universities Details</th>
+                        <th style="width: 220px; text-align: center;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var s in Model)
+                    {
+                        <tr id="row-@s.Id">
+                            <td><strong>@s.Name</strong></td>
+                            <td>@s.ApplyDate.ToString("dd/MM/yyyy")</td>
+                            <td>@s.RegistrationFee.ToString("N2")</td>
+                            <td>
+                                @if (s.IsActive)
+                                {
+                                    <span class="badge bg-success">Yes</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">No</span>
+                                }
+                            </td>
+                            <td>
+                                @if (!string.IsNullOrWhiteSpace(s.Image))
+                                {
+                                    <img src="@s.Image" style="height:60px; width:60px; object-fit:cover; border-radius:5px; border: 1px solid #ddd;" />
+                                }
+                                else
+                                {
+                                    <span class="text-muted">No Image</span>
+                                }
+                            </td>
+                            <td>@(s.Department != null ? s.Department.DptName : "N/A")</td>
+
+                            <td>
+                                @if (s.Universities != null && s.Universities.Any())
+                                {
+                                    <table class="table table-sm table-bordered table-light m-0" style="font-size: 0.85rem;">
+                                        <thead class="table-secondary">
+                                            <tr>
+                                                <th>University</th>
+                                                <th>Subject</th>
+                                                <th>Credit</th>
+                                                <th>Duration</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var u in s.Universities)
+                                            {
+                                                <tr>
+                                                    <td>@u.UniName</td>
+                                                    <td>@u.SubjectName</td>
+                                                    <td>@u.SubjectCredit</td>
+                                                    <td>@u.Duration Yrs</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">No University Added</span>
+                                }
+                            </td>
+
+                            <td style="text-align: center;">
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <a href="@Url.Action("Details", new { id = s.Id })" class="btn btn-info text-white"><i class="fa fa-eye"></i> View</a>
+                                    <a href="@Url.Action("Edit", new { id = s.Id })" class="btn btn-warning text-white"><i class="fa fa-edit"></i> Edit</a>
+                                    <button type="button" data-id="@s.Id" data-name="@s.Name" class="btn btn-danger btnAjaxDelete"><i class="fa fa-trash"></i> Delete</button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+@Html.PagedListPager(Model, page => Url.Action("Index", new
+{
+    page = page,
+    search = Request.QueryString["search"],
+    id = Request.QueryString["id"]
+}))
+
+<div id="token-container">
+    @Html.AntiForgeryToken()
+</div>
+
+@section scripts {
+    <script src="~/Scripts/jquery.unobtrusive-ajax.js"></script>
+    <script>
+        $(document).on('click', '.btnAjaxDelete', function () {
+            if (!confirm('Delete ' + $(this).data('name') + '?')) return;
+
+            var id = $(this).data('id');
+            $.ajax({
+                url: '@Url.Action("btnAjaxDelete","Students")',
+                type: "POST",
+                data: { id: id, __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val() },
+                success: function (r) {
+                    if (r.success) {
+                        $('#row-' + id).fadeOut(400, function () { $(this).remove(); });
+                    }
+                }
+            });
+        });
+    </script>
+}

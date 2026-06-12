@@ -1,0 +1,47 @@
+﻿@model List<MVCAbroadStudent.Models.University>
+
+<div class="row">
+    <div class="col">
+        <h2 class="text-center">University Information</h2>
+        <button type="button" id="addRow" class="btn btn-primary mb-2 d-flex justify-content-center"> + Add </button>
+        <table id="universityTable" class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>University Name</th>
+                    <th>Subject Name</th>
+                    <th>Subject Credit</th>
+                    <th>Duration</th>
+                </tr>
+            </thead>
+            <tbody id="universityBody">
+                @if(Model != null && Model.Any())
+                 {
+                    for(int  i= 0; i <Model.Count; i++ )
+                    {
+                        <tr class="univer-row">
+                            <td><input type="text" name="Universities[@i].UniName" value="@Model[i].UniName" class="form-control" /></td>
+                            <td><input type="text" name="Universities[@i].SubjectName" value="@Model[i].SubjectName" class="form-control" /></td>
+                            <td><input type="number" name="Universities[@i].SubjectCredit" value="@Model[i].SubjectCredit" class="form-control" /></td>
+                            <td><input type="number" name="Universities[@i].Duration" value="@Model[i].Duration" class="form-control" /></td>
+                            <td><button type="button" class="btn btn-danger removeRow">Remove</button></td>
+                        </tr>
+                    }
+                 }
+                else
+                {
+                    <tr>
+                        <td><input type="text" name="Universities[0].UniName" class="form-control" /></td>
+                        <td><input type="text" name="Universities[0].SubjectName"  class="form-control" /></td>
+                        <td><input type="number" name="Universities[0].SubjectCredit" class="form-control" /></td>
+                        <td><input type="number" name="Universities[0].Duration" class="form-control" /></td>
+                        <td><button type="button" class="btn btn-danger removeRow">Remove</button></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+
+
+
